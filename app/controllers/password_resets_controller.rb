@@ -24,8 +24,11 @@ class PasswordResetsController < ApplicationController
       @user.errors.add(:password, "can't be empty")
       render 'edit', status: :unprocessable_entity
     elsif @user.update(user_params)
+      # the old remember_digest is no longer valid
+      @user.update_attribute(:remember_digest, User.digest(User.new_token))
       reset_session
       log_in @user
+      @user.update_attribute(:reset_digest, nil)
       flash[:success] = "Password has been reset successfully."
       redirect_to @user
     else

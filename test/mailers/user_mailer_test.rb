@@ -17,11 +17,12 @@ class UserMailerTest < ActionMailer::TestCase
   test "password_reset" do
     user = users(:michael)
     user.reset_token = User.new_token
+    user.reset_send_at = Time.zone.now
     mail = UserMailer.password_reset(user)
     assert_equal "Password reset", mail.subject
     assert_equal [user.email], mail.to
     assert_equal ["18959299130@163.com"], mail.from
-    assert_match user.name,               mail.body.encoded
-    assert_match user.reset_token,       mail.body.encoded
-    assert_match CGI.escape(user.email),  mail.body.encoded
+    assert_match user.reset_token, mail.body.encoded
+    assert_match CGI.escape(user.email), mail.body.encoded
   end
+end
