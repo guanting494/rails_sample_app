@@ -37,4 +37,7 @@
 # Ignore history file used by IRB for interactive Ruby.
 .irb_history
 
+# Ignore environment variables file
+.env
+
 dump.rdb

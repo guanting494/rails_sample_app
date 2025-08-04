@@ -39,14 +39,33 @@ Rails.application.configure do
   # Store uploaded files on the local file system (see config/storage.yml for options).
   config.active_storage.service = :local
 
-  # Don't care if the mailer can't send.
-  config.action_mailer.raise_delivery_errors = false
+  # disable mailer
+  # config.action_mailer.raise_delivery_errors = false
+  # Enable mail delivery errors to see what's happening
+  config.action_mailer.raise_delivery_errors = true
+  config.action_mailer.delivery_method = :smtp
 
   host = 'localhost:3000' # ここをコピペすると失敗します。自分の環境のホストに変えてください。
   # クラウドIDEの場合は以下をお使いください
   # config.action_mailer.default_url_options = { host: host, protocol: 'https' }
   # localhostで開発している場合は以下をお使いください
   config.action_mailer.default_url_options = { host: host, protocol: 'http' }
+
+  # Choose one of the following SMTP configurations:
+  if ENV['GMAIL_USERNAME'].present?
+    ActionMailer::Base.smtp_settings = {
+      :address              => 'smtp.gmail.com',
+      :port                 => 587,
+      :user_name            => ENV['GMAIL_USERNAME'],
+      :password             => ENV['GMAIL_PASSWORD'],
+      :authentication       => 'plain',
+      :enable_starttls_auto => true
+    }
+  else
+    # Fallback to log only (no real emails sent)
+    config.action_mailer.delivery_method = :log
+    puts "Warning: No email credentials found. Emails will be logged only."
+  end
 
   config.action_mailer.perform_caching = false
 
